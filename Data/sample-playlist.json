@@ -1,0 +1,26 @@
+{
+  "Id": "sample-playlist-001",
+  "Name": "My Favorite Songs",
+  "CreatedDate": "2026-05-30T10:00:00",
+  "ModifiedDate": "2026-05-30T10:00:00",
+  "Tracks": [
+    {
+      "Id": "track-001",
+      "Title": "Amazing Song",
+      "Artist": "Great Artist",
+      "Album": "Album Name",
+      "Duration": "00:03:45",
+      "FilePath": "C:\\Music\\song1.mp3",
+      "AlbumArt": null
+    },
+    {
+      "Id": "track-002",
+      "Title": "Awesome Track",
+      "Artist": "Cool Band",
+      "Album": "Latest Album",
+      "Duration": "00:04:12",
+      "FilePath": "C:\\Music\\song2.mp3",
+      "AlbumArt": null
+    }
+  ]
+}

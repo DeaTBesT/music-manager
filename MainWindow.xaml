@@ -4,9 +4,298 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MusicManager"
+        xmlns:views="clr-namespace:MusicManager.Views"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Music Playlist Manager" 
+        Height="800" 
+        Width="1200"
+        WindowStartupLocation="CenterScreen"
+        Background="#121212">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
+        <!-- Menu Bar -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Background="#1E1E1E">
+            <Button Content="Create Playlist" 
+                    Command="{Binding CreatePlaylistCommand}"
+                    Width="100"
+                    Height="30"
+                    Margin="5"
+                    Background="#00BCD4"
+                    Foreground="White"
+                    BorderThickness="0"/>
+            <Button Content="Add Folder" 
+                    Command="{Binding AddTracksFromFolderCommand}"
+                    Width="100"
+                    Height="30"
+                    Margin="5"
+                    Background="#4CAF50"
+                    Foreground="White"
+                    BorderThickness="0"/>
+                <!-- Theme button removed per user request -->
+            <TextBlock Text="{Binding StatusMessage}" 
+                       Foreground="#00BCD4" 
+                       Margin="20,0,0,0" 
+                       VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Main Content Grid -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Playlists Section -->
+            <StackPanel Grid.Column="0" Background="#1E1E1E">
+                <TextBlock Text="Playlists" 
+                           Foreground="#00BCD4" 
+                           FontSize="14" 
+                           FontWeight="Bold"
+                           Margin="0,0,0,10"/>
+                <ListBox ItemsSource="{Binding Playlists}"
+                         SelectedItem="{Binding SelectedPlaylist}"
+                         Background="#2A2A2A"
+                         Foreground="#FFFFFF"
+                         BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Width="140"/>
+                                <Button Content="×" 
+                                        Width="20" 
+                                        Height="20"
+                                        Background="#FF5252"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        Command="{Binding DataContext.DeletePlaylistCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+
+            <!-- Tracks and Player Section -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Tracks List -->
+                <Grid Grid.Row="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Search Box -->
+                    <TextBox Grid.Row="0"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Background="#2A2A2A"
+                             Foreground="#FFFFFF"
+                             Margin="10"
+                             FontSize="12"/>
+
+                    <!-- Tracks List (custom ListView for better per-row controls) -->
+                    <ListView Grid.Row="1"
+                              x:Name="TracksListView"
+                              ItemsSource="{Binding DisplayedTracks}"
+                              SelectedItem="{Binding SelectedTrack}"
+                              Background="#1E1E1E"
+                              Foreground="#FFFFFF"
+                              BorderThickness="0"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="Background" Value="#2A2A2A"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="Padding" Value="6"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#00BCD4"/>
+                                        <Setter Property="Foreground" Value="#000000"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Название" Width="400">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Title}" Foreground="White"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="Альбом" Width="180" DisplayMemberBinding="{Binding Album}" />
+                                <GridViewColumn Header="Певец" Width="150" DisplayMemberBinding="{Binding Artist}" />
+                                <GridViewColumn Header="Продолжительность" Width="90">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Duration, StringFormat={}{0:mm\:ss}}"/>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                                <GridViewColumn Header="" Width="110">
+                                    <GridViewColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Button Content="▶" Width="40" Height="26" Margin="2"
+                                                        Background="#4CAF50" Foreground="White" BorderThickness="0"
+                                                        Command="{Binding DataContext.PlayNowRowCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="＋" Width="40" Height="26" Margin="2"
+                                                        Background="#00BCD4" Foreground="White" BorderThickness="0"
+                                                        Command="{Binding DataContext.AddTrackRowCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </GridViewColumn.CellTemplate>
+                                </GridViewColumn>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </Grid>
+
+                <!-- Current Playlist Display -->
+                <ScrollViewer Grid.Row="1" Background="#1E1E1E" Padding="10" Margin="10" MaxHeight="150">
+                    <ItemsControl ItemsSource="{Binding SelectedPlaylist.TracksCopy}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                    <TextBlock Text="{Binding Title}" Foreground="#FFFFFF" Width="180"/>
+                                    <TextBlock Text="{Binding Artist}" Foreground="#999999" Width="120"/>
+                                    <Button Content="Remove" 
+                                            Command="{Binding DataContext.RemoveTrackFromPlaylistCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}"
+                                            Width="60" 
+                                            Height="20"
+                                            Background="#FF5252"
+                                            Foreground="White"
+                                            BorderThickness="0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- Visualizer -->
+        <Border Grid.Row="2" Background="#1E1E1E" Padding="10" Margin="10">
+            <views:VisualizerControl DataContext="{Binding VisualizerViewModel}"/>
+        </Border>
+
+        <!-- Player Controls -->
+        <StackPanel Grid.Row="3" Background="#1E1E1E">
+            <!-- Current Track Info -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,5">
+                <TextBlock Text="Now playing:" Foreground="#999999" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding PlayerViewModel.CurrentTitle}" Foreground="#FFFFFF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock Text="-" Foreground="#999999" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock Text="{Binding PlayerViewModel.CurrentArtist}" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock Text="(" Foreground="#999999" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding PlayerViewModel.CurrentAlbum}" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                <TextBlock Text=")" Foreground="#999999" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Progress Bar -->
+            <ProgressBar Value="{Binding PlayerViewModel.CurrentPosition.TotalMilliseconds, Mode=OneWay}"
+                         Maximum="{Binding PlayerViewModel.Duration.TotalMilliseconds, Mode=OneWay}"
+                         Height="4"
+                         Background="#2A2A2A"
+                         Foreground="#00BCD4"
+                         Margin="0,0,0,10"/>
+
+            <!-- Time Display and Seek Slider -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                <TextBlock Text="{Binding PlayerViewModel.FormattedPosition}" Foreground="#FFFFFF" Width="50"/>
+                <Slider x:Name="PositionSlider"
+                        Value="{Binding PlayerViewModel.CurrentPosition.TotalSeconds, Mode=OneWay}"
+                        Maximum="{Binding PlayerViewModel.Duration.TotalSeconds, Mode=OneWay}"
+                        Width="300"
+                        Margin="10,0"
+                        Background="#2A2A2A"
+                        Foreground="#00BCD4"/>
+                <TextBlock Text="{Binding PlayerViewModel.FormattedDuration}" Foreground="#FFFFFF" Width="50"/>
+            </StackPanel>
+
+            <!-- Control Buttons -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
+                <Button Content="⏮" 
+                        Command="{Binding PlayerViewModel.PreviousCommand}"
+                        Width="50" 
+                        Height="40"
+                        Background="#00BCD4"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Margin="5"
+                        FontSize="18"/>
+                <Button Content="{Binding PlayerViewModel.IsPlaying, Converter={StaticResource PlayPauseConverter}}" 
+                        Command="{Binding PlayerViewModel.PlayPauseCommand}"
+                        Width="50" 
+                        Height="40"
+                        Background="#4CAF50"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Margin="5"
+                        FontSize="18"/>
+                <!-- Stop button removed per user request -->
+                <Button Content="⏭" 
+                        Command="{Binding PlayerViewModel.NextCommand}"
+                        Width="50" 
+                        Height="40"
+                        Background="#00BCD4"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Margin="5"
+                        FontSize="18"/>
+            </StackPanel>
+
+            <!-- Volume Control -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock Text="🔊" Foreground="#FFFFFF" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <Slider Value="{Binding PlayerViewModel.Volume}"
+                        Minimum="0" 
+                        Maximum="1"
+                        Width="200"
+                        Background="#2A2A2A"
+                        Foreground="#00BCD4"/>
+                <TextBlock Text="{Binding PlayerViewModel.Volume, StringFormat={}{0:P0}}" 
+                           Foreground="#FFFFFF" 
+                           Margin="10,0,0,0"
+                           Width="40"/>
+            </StackPanel>
+
+            <!-- Scan Progress -->
+            <StackPanel Visibility="{Binding IsScanningInProgress, Converter={StaticResource BoolToVisConverter}}">
+                <ProgressBar Value="{Binding ScanProgress}"
+                             Maximum="{Binding ScanMaxProgress}"
+                             Height="20"
+                             Margin="0,10,0,0"
+                             Background="#2A2A2A"
+                             Foreground="#00BCD4"/>
+                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                    <TextBlock Text="{Binding ScanProgress}" Foreground="#FFFFFF"/>
+                    <TextBlock Text="/" Foreground="#FFFFFF"/>
+                    <TextBlock Text="{Binding ScanMaxProgress}" Foreground="#FFFFFF"/>
+                    <Button Content="Cancel" 
+                            Command="{Binding CancelScanCommand}"
+                            Margin="20,0,0,0"
+                            Width="80"
+                            Height="25"
+                            Background="#FF5252"
+                            Foreground="White"
+                            BorderThickness="0"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
     </Grid>
 </Window>
